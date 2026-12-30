@@ -1,0 +1,10 @@
+Use UTF-8 CSV columns name,jd,skills,experience,education,route.
+Quote cells containing commas. Separate individual skills with | and multiple
+experience or degree spans with a semicolon followed by a space. Copy exact
+phrases including capitalization. Exclude preferred criteria. Leave absent
+fields blank. Use complete, partial, missing, rejected or review for route.
+Example:
+Developer,Hiring a Python developer with 3 years experience,Python,3 years,,partial
+
+Run python scripts/convert_labels.py reviewed.csv and check the output
+before adding independent reviewed cases to data/golden_data.jsonl.

@@ -1,0 +1,8 @@
+.tools/
+.venv/
+.env
+__pycache__/
+.ruff_cache/
+.gradio/
+*.pyc
+.cache/
