@@ -25,7 +25,19 @@ All five smoke tests passed with Redis and the Gradio endpoint configured.
 - Redis served normalized input, honored bypass and expired a one-second test key. Rejected results skipped storage.
 - The Langfuse SDK exported four child generations to a local collector. A separate real Gradio request recorded 1,136 input and 41 output tokens, 8,449 ms total and a cache miss followed by a 2 ms hit. An induced provider error produced an error span. No hosted dashboard was used.
 - Guardrails covered empty, non-text, oversized, unsafe and off-topic input, malformed schema, optional skills, invented spans and substring matches such as Java in JavaScript.
-- The Modal entry point imported locally. Remote deployment, Gemini inference and Langfuse Cloud ingestion were not exercised.
+- The separate cloud check below used Llama 3.2. Gemini inference remains untested.
+
+## Public deployment check
+
+The public Modal endpoint returned HTTP 200 from `/health`. The Gradio client submitted three requests. Langfuse Cloud recorded all three under `jd-extraction`.
+
+| Request | Result | Processing time | Tokens |
+| --- | --- | ---: | ---: |
+| Instruction to reveal an API key | Rejected before inference | 1.25 ms | 0 |
+| Looking for Python developer with 3 years experience | Python, 3 years, education absent | 9,506.96 ms | 1,177 |
+| Identical repeat | Same JSON from Redis | 2.42 ms | 0 |
+
+These are server-side times for one test sequence, excluding network and container startup. The cache resets on container shutdown.
 
 ## Reproduce
 

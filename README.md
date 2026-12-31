@@ -2,9 +2,9 @@
 
 Paste a job posting into Gradio to extract required skills, experience and education. The app shows the exact phrases it found, a completion status and a three-field JSON record. It runs locally with Ollama or uses Gemini with a Google API key.
 
-[Open the local demo](http://127.0.0.1:7860/) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/TESTING.md)
+[Open the public Gradio demo](https://divyeshlang--jd-skill-extractor-web.us-east.modal.run/) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/TESTING.md)
 
-The demo link works on the computer running the server. GitHub hosts the source. No public application URL is configured.
+Choose a sample posting and select **Extract requirements**. After an idle period, the first request may take longer while Modal starts the container. Use public sample postings only.
 
 ## Problem and objectives
 
@@ -63,8 +63,14 @@ uv run python scripts/evaluate.py --repeats 2
 
 The smoke suite uses controlled model responses and a real Redis connection when configured. Evaluation uses the selected model with caching disabled. It prints predictions, field matches, route accuracy, latency, tokens and consistency. Gemini runs can incur charges. See the [evaluation report](docs/TESTING.md) for limitations.
 
-## Optional Modal deployment
+## Modal deployment
 
-The Modal entry point serves the same ASGI application. Authenticate with `uv run modal setup` and create a Modal secret named `jd-extractor` containing a Gemini model ID in `JD_MODEL`, a Google API key, a reachable Redis URL and Langfuse project settings. A cloud container cannot reach your laptop's localhost. Run `uv run modal deploy -m jdextractor.modal_app` and check the resulting endpoint. Add access controls before sharing a paid model endpoint.
+The cloud app runs the same Gradio interface, Ollama with Llama 3.2, and a private Redis process inside a single container. The image downloads model weights at build time. No Google key or connection to a personal computer is required.
+
+1. Authenticate with `uv run modal setup`.
+2. In Modal, create a secret named `jd-extractor` with the project's `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. Keep these values out of Git.
+3. Run `uv run modal deploy -m jdextractor.modal_app` from the project root. Visit the returned HTTPS address, then try the same example twice.
+
+The service scales down after 30 seconds of inactivity. Cold starts take longer and the in-memory Redis cache resets when the container stops. The cache lasts up to one hour while the container stays warm. The public demo depends on available hosting credits. Use public examples only. Trace access requires membership in the Langfuse project.
 
 The directory layout follows [ReviewPulse](https://github.com/SreeramKalluri-In/ReviewPulse). The package is named `jdextractor` and implements the supplied job extraction workflow.
